@@ -1,68 +1,79 @@
-# Sistema Automatizado de Cozimento de Tijolos 🧱🔥
+# Forno elétrico automatizado para tijolos
 
-Repositório com o desenvolvimento completo do projeto de extensão do curso de **Engenharia de Controle e Automação**, cujo objetivo é projetar e construir um **forno elétrico automatizado** para a queima de tijolos cerâmicos, atendendo à demanda real da **Olaria Modesto** (Rio Grande do Sul).
+Protótipo de um forno elétrico que controla a temperatura, abre as portas e movimenta os tijolos em carrinhos. É o projeto das Atividades de Extensão do curso de Engenharia de Controle e Automação, em Chapecó (SC), feito por um grupo de quatro alunos.
 
-O projeto é dividido em Atividades de Extensão (AE) semestrais — cada uma corresponde a uma fase do desenvolvimento do produto, seguindo a metodologia do livro *Projeto Integrado de Produtos* (BACK et al.): projeto informacional → conceitual → preliminar → detalhado → automação → retrofit.
+A demanda veio da Olaria Modesto, de Humaitá (RS), que produz cerca de 30 mil tijolos por dia em fornos a carvão. O aquecimento desigual causa quebras e diferença de qualidade na mesma fornada.
 
-> Este repositório é uma organização/documentação pessoal do meu projeto --> **[@JonHelrighel](https://github.com/JonHelrighel)**. O projeto é resultado de trabalho em grupo (autores abaixo) e também existe uma versão mantida por um dos colegas em [EduardoPaz01/AE-Tijolos](https://github.com/EduardoPaz01/AE-Tijolos).
+<p align="center">
+  <img src="midia/montagem/2025-12-17/teste_de_aquecimento_do_forno.jpeg" height="330" alt="Interior do forno com as resistências acesas">
+  <img src="docs/img/forno_3d.jpg" height="330" alt="Projeto do forno em 3D, com trilhos, portas, IHM e painel elétrico">
+</p>
 
-## 👥 Equipe
+[Relatórios e apresentações](docs/README.md) | [Peças em 3D](hardware/README.md) | [Firmware](firmware/README.md) | [Ensaios e controle](controle/README.md) | [Supervisório](supervisorio/README.md) | [Fotos da montagem](midia/README.md)
+
+## Etapas
+
+O projeto é dividido em cinco Atividades de Extensão (AE), uma por semestre.
+
+| Etapa | Semestre | O que foi feito |
+|---|---|---|
+| AE I | 2025/1 | Levantamento com a olaria, requisitos, escolha da solução e primeiro modelo 3D |
+| AE II | 2025/2 | Construção do forno, das portas, dos carrinhos e do painel elétrico |
+| AE III | 2026/1 | Medição de temperatura, modelo matemático e controlador PI |
+| AE IV | 2026/2 | Supervisório com banco de dados e receitas de temperatura (material parcial) |
+| AE V | | Atualização do forno, ainda não iniciada |
+
+## Como funciona
+
+Um ESP32 lê a temperatura por um termopar tipo K e liga a resistência de níquel-cromo por um relé de estado sólido (SSR-40 DA). A potência é ajustada pelo tempo ligado dentro de ciclos de 10 segundos.
+
+As portas sobem e descem com um motor de vidro elétrico de 12 V, acionado por uma ponte H L293N. Chaves de fim de curso informam a posição delas.
+
+No projeto, os tijolos entram e saem em carrinhos, sobre trilhos. O firmware atual controla a temperatura. A sequência completa, com portas e carrinhos, está escrita no código, mas desativada.
+
+<p align="center"><img src="midia/montagem/2025-12-17/painel_no_teste_de_aquecimento_do_forno.jpeg" width="520" alt="Painel elétrico com fonte, contatora, relé e ESP32"></p>
+
+## Resultados
+
+No primeiro acionamento, em 17 de dezembro de 2025, o forno chegou a 170 °C e mostrou vazamentos de calor. Depois de refazer a vedação das portas e pôr tijolos refratários no teto, passou de 30 a 320 °C em cerca de uma hora.
+
+Na AE III, o controlador PI foi testado com degraus e rampas. O protótipo trabalha de 100 a 350 °C. A queima real de tijolos pede de 850 a 1050 °C.
+
+| Ensaio | Referência | Medido |
+|---|---|---|
+| Validação do sensor | 125 °C | 124,8 °C |
+| Validação do sensor | 180 °C | 175,4 °C |
+
+<p align="center"><img src="docs/img/ensaio_rampa.png" width="680" alt="Temperatura seguindo uma rampa de 50 a 150 °C e potência aplicada"></p>
+
+No ensaio acima, a temperatura (azul) segue uma rampa de 50 a 150 °C (laranja). O gráfico de baixo mostra a potência aplicada.
+
+A meta de aquecer 15 °C por minuto não foi atingida, porque a rede monofásica limita a potência. O grupo recomenda alimentação trifásica e melhor isolamento.
+
+## Arquivos
+
+```
+docs/           relatórios, apresentações, planilhas e diagramas de cada AE
+hardware/       peças e montagens em SolidWorks, desenhos em PDF e STL
+eletrica/       projeto no EPLAN, diagramas em PDF e simulações no PSIM
+firmware/       programa do ESP32 e testes
+controle/       ensaios do forno e projeto do controlador no MATLAB
+supervisorio/   banco de dados, telas e máquina de estados
+midia/          fotos da montagem, por data
+```
+
+Os arquivos grandes estão no Git LFS. Instale o [Git LFS](https://git-lfs.com) antes de clonar. Quem baixar o ZIP pelo GitHub pode receber só os atalhos no lugar dos modelos 3D e dos relatórios.
+
+```bash
+git lfs install
+git clone https://github.com/JonHelrighel/Automated-brick-kiln.git
+```
+
+## Equipe
 
 - Eduardo Paz Putti
-- João Emiliano Helrighel Freitas
+- João Emiliano Helrighel Freitas ([@JonHelrighel](https://github.com/JonHelrighel))
 - Gabriel Dettenborn
 - Raian Lobato
 
-**Curso:** Engenharia de Controle e Automação — Chapecó, SC, Brasil
-
-## 🎯 Objetivo geral
-
-Desenvolver e implementar um forno elétrico automatizado, capaz de atingir **até 1100 °C**, com:
-- Controle automático de temperatura (malha fechada PI/PID);
-- Carregamento e descarregamento automático dos tijolos (carrinho motorizado + porta guilhotina);
-- Instrumentação com termopar tipo K e condicionamento de sinal;
-- Supervisório (SCADA) com banco de dados e IHM para monitoramento remoto.
-
-## 🗺️ Linha do tempo do projeto (visão geral por AE)
-
-| Etapa | Semestre | Foco | Principais entregas |
-|---|---|---|---|
-| **[AE-I](./AE-I)** | 5º sem. – 2025/1 | Projeto de Produto (informacional, conceitual, preliminar) | Carta de demanda, fundamentação teórica, dimensionamentos iniciais, modelagem 3D preliminar (CAD) |
-| **[AE-II](./AE-II)** | 6º sem. – 2025/2 | Mecânica e Elétrica (construção física) | Projeto mecânico detalhado, fabricação/montagem real do forno, painel elétrico, primeiros ensaios térmicos (dez/2025) |
-| **[AE-III](./AE-III)** | 2026/1 | Instrumentação e Controle | Condicionamento de sinal do termopar, identificação do sistema, controladores PI/PID, firmware ESP32, ensaios de malha fechada |
-| **[AE-IV](./AE-IV)** | 2026/2 (em andamento) | Automação e Redes / Supervisório | Banco de dados (MySQL), telas de IHM web (HTML), máquina de estados do supervisório |
-| **AE-V** | Próximo semestre | Retrofit | Ainda não iniciado |
-
-Cada pasta `AE-*` tem seu próprio `README.md` detalhando o que foi feito naquela etapa e explicando os arquivos/subpastas.
-
-## 🧱 Contexto do problema
-
-A Olaria Modesto fabrica tijolos maciços e furados em fornos a carvão com controle térmico manual e limitado, o que gera perda de peças por queima irregular, baixa agilidade no carregamento/descarregamento e alto consumo de combustível. A proposta do grupo é substituir esse processo por um **forno elétrico automatizado**, com controle preciso de temperatura e movimentação automática das peças — reduzindo perdas e padronizando a qualidade da queima.
-
-## 🛠️ Stack / ferramentas utilizadas ao longo do projeto
-
-- **CAD / Modelagem 3D:** SolidWorks (`.SLDPRT`, `.SLDASM`, `.SLDDRW`), exportações em `.STL` para impressão 3D
-- **Simulação de circuitos:** PSIM (`.psimsch`)
-- **Simulação de sistemas de controle:** MATLAB/Simulink (`.m`, `.mat`, `.slx`)
-- **Diagramas (P&ID, função global, máquina de estados):** draw.io (`.drawio`)
-- **Firmware:** ESP32 com ESP-IDF (C) e Arduino (`.ino`)
-- **Elétrica:** EPLAN Electric P8 (`.eprj`)
-- **Banco de dados:** MySQL Workbench (`.mwb`)
-- **Supervisório / IHM:** HTML/JS
-- **Documentação:** relatórios em `.docx`, planilhas de projeto em `.xlsx`, apresentações em `.pptx`
-
-## 📁 Estrutura do repositório
-
-```
-.
-├── AE-I/     → Projeto de produto (informacional, conceitual, preliminar)
-├── AE-II/    → Projeto mecânico/elétrico detalhado + construção física
-├── AE-III/   → Instrumentação, controle e firmware
-├── AE-IV/    → Supervisório, banco de dados e automação de redes
-├── AE-V/     → Retrofit (ainda não iniciado)
-└── Referências/ → Material de apoio de disciplinas anteriores
-```
-
-## ⚠️ Nota sobre arquivos grandes
-
-Este repositório contém arquivos de CAD (`.SLDPRT`, `.SLDASM`, `.STL`), imagens e relatórios que juntos somam algumas centenas de MB. Nenhum arquivo individual ultrapassa o limite de 100 MB do GitHub, mas para repositórios que crescerão mais (novos ensaios, mais fotos, etc.) utilizou-se **Git LFS** para os arquivos de CAD/binários. 
+Organizei este repositório a partir dos arquivos do grupo. O Eduardo mantém outra versão em [EduardoPaz01/AE-Tijolos](https://github.com/EduardoPaz01/AE-Tijolos).

@@ -1,0 +1,25 @@
+# ESP-IDF
+build/
+managed_components/
+dependencies.lock
+sdkconfig.old
+*.elf
+*.map
+*.bin
+
+# MATLAB
+*.asv
+slprj/
+
+# SolidWorks
+~$*
+
+# MySQL Workbench
+*.mwb.bak
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
